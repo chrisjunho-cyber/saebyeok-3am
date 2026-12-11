@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>새벽 세 시 — '괜찮아' 뒤의 얼굴을 알아보는 정서 동반자</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --ink:#f3eefc; --soft:#c7bfdc; --muted:#968cb3; --dim:#6c6390;
+    --glass:rgba(255,255,255,.055); --glass2:rgba(255,255,255,.09); --edge:rgba(255,255,255,.12);
+    --lav:#b9a6ff; --dawn:#ffc9a3; --rose:#ff9fb2; --mint:#9be3c6; --sky:#9cc6ff;
+    --dawn-glow:#ffb38a;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html{background:#0b0a1f}
+  body{
+    margin:0; font-family:Pretendard,system-ui,sans-serif; color:var(--ink); min-height:100vh;
+    background:
+      radial-gradient(1.2px 1.2px at 12% 18%, #fff9 50%, transparent 51%),
+      radial-gradient(1px 1px at 27% 8%, #fff7 50%, transparent 51%),
+      radial-gradient(1.4px 1.4px at 44% 22%, #fffa 50%, transparent 51%),
+      radial-gradient(1px 1px at 63% 12%, #fff6 50%, transparent 51%),
+      radial-gradient(1.3px 1.3px at 78% 26%, #fff9 50%, transparent 51%),
+      radial-gradient(1px 1px at 90% 9%, #fff7 50%, transparent 51%),
+      radial-gradient(1px 1px at 6% 40%, #fff5 50%, transparent 51%),
+      radial-gradient(1.2px 1.2px at 96% 44%, #fff6 50%, transparent 51%),
+      radial-gradient(900px 420px at 50% 112%, #ff9d7a55 0%, #c26bb433 38%, transparent 70%),
+      linear-gradient(180deg, #0b0a1f 0%, #15123a 38%, #2a1f52 72%, #4a2d5e 100%);
+    background-attachment:fixed;
+  }
+  .serif{font-family:'Gowun Batang', serif}
+
+  /* ── 상단 ── */
+  header{max-width:1360px; margin:0 auto; padding:34px 28px 10px; display:flex; justify-content:space-between; gap:20px; align-items:flex-end; flex-wrap:wrap}
+  .brand{display:flex; gap:18px; align-items:center}
+  .moon{width:58px; height:58px; border-radius:50%; flex:none;
+        background:radial-gradient(circle at 36% 36%, #fff6e8 0%, #ffe2b8 45%, #e9b98a 100%);
+        box-shadow:0 0 40px #ffd9a855, inset -10px -6px 0 #0000001f}
+  .brand h1{margin:0; font-family:'Gowun Batang',serif; font-size:34px; letter-spacing:-.5px}
+  .brand h1 small{font-size:16px; color:var(--soft); font-weight:400; margin-left:8px}
+  .brand p{margin:4px 0 0; color:var(--muted); font-size:13.5px}
+  .clock{text-align:right}
+  .clock .t{font-family:'Gowun Batang',serif; font-size:30px; color:var(--dawn); letter-spacing:1px}
+  .clock .s{font-size:12px; color:var(--muted)}
+  .topline{max-width:1360px; margin:0 auto; padding:6px 28px 0; display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+  .pill{font-size:12px; padding:5px 12px; border-radius:999px; background:var(--glass); border:1px solid var(--edge); color:var(--soft)}
+  .pill.ok{color:var(--mint); border-color:#9be3c655}
+  details.settings{margin-left:auto}
+  details.settings summary{list-style:none; cursor:pointer; font-size:12.5px; color:var(--soft); padding:5px 12px; border-radius:999px; border:1px solid var(--edge); background:var(--glass)}
+  details.settings summary::-webkit-details-marker{display:none}
+  details.settings[open] summary{color:var(--dawn); border-color:#ffc9a366}
+  .apibar{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px}
+  .apibar input{background:#0d0b24; border:1px solid var(--edge); color:var(--ink); border-radius:12px; padding:8px 12px; width:260px; font-family:inherit}
+  .apibar .hint{font-size:11.5px; color:var(--dim); max-width:300px}
+
+  /* ── 레이아웃: 대화가 가운데 ── */
+  main{max-width:1360px; margin:0 auto; padding:18px 28px 40px; display:grid; gap:18px;
+       grid-template-columns:330px minmax(0,1fr) 340px;
+       grid-template-areas:"cam chat va" "probs chat va" "tools tools tools" "time time time"}
+  #secCam{grid-area:cam} #secChat{grid-area:chat} #secVA{grid-area:va} #secProbs{grid-area:probs}
+  #secTools{grid-area:tools} #secTime{grid-area:time}
+  @media (max-width:1150px){
+    main{grid-template-columns:1fr 1fr; grid-template-areas:"chat chat" "cam va" "probs va" "tools tools" "time time"}
+  }
+  @media (max-width:720px){
+    main{grid-template-columns:1fr; grid-template-areas:"chat" "cam" "va" "probs" "tools" "time"}
+  }
+  .card{background:var(--glass); border:1px solid var(--edge); border-radius:24px; padding:20px;
+        backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); box-shadow:0 10px 40px #0000002e}
+  .card h2{margin:0 0 3px; font-family:'Gowun Batang',serif; font-size:19px; font-weight:700}
+  .card h2 .en{font-family:Pretendard,sans-serif; font-size:11px; font-weight:500; color:var(--dim); margin-left:6px; letter-spacing:.5px}
+  .card .sub{margin:0 0 14px; color:var(--muted); font-size:12.5px; line-height:1.55}
+
+  button{font-family:inherit; font-size:13px; cursor:pointer; border-radius:999px; padding:8px 14px;
+         border:1px solid var(--edge); background:var(--glass2); color:var(--ink)}
+  button:hover{border-color:var(--lav)}
+  button.primary{background:linear-gradient(135deg,#ffc9a3,#ff9fb2); color:#2a1638; border:none; font-weight:700}
+  button.on{border-color:var(--dawn); color:var(--dawn)}
+  button:disabled{opacity:.45; cursor:not-allowed}
+  .row{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
+
+  /* 얼굴 읽기 */
+  .cam{position:relative; width:100%; aspect-ratio:4/3; background:#07061a; border-radius:18px; overflow:hidden}
+  .cam video,.cam canvas{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transform:scaleX(-1)}
+  .cam .overlay-msg{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; color:var(--muted); font-size:13px; padding:18px; line-height:1.6}
+  .cam .fps{position:absolute; top:8px; left:8px; font-size:10.5px; color:var(--soft); background:#0a0820b3; padding:3px 8px; border-radius:999px; font-family:ui-monospace,monospace}
+  .facestate{display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding:12px 14px; border-radius:16px; background:var(--glass2)}
+  .facestate .k{font-size:11px; color:var(--muted)}
+  .facestate .emo{font-size:18px; font-weight:700; margin-top:2px}
+  .facestate .p{font-family:'Gowun Batang',serif; font-size:22px; color:var(--dawn)}
+  .presets{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:10px}
+  .presets button{border-radius:12px; padding:7px 4px; font-size:12px; line-height:1.35}
+  .presets button.active{border-color:var(--dawn); background:#ffc9a31f}
+
+  /* 마음의 결 */
+  .bars{display:flex; flex-direction:column; gap:9px}
+  .bar{display:grid; grid-template-columns:86px 1fr 38px; gap:8px; align-items:center; font-size:13px}
+  .bar .track{height:7px; background:#ffffff12; border-radius:7px; overflow:hidden}
+  .bar .fill{height:100%; width:0; border-radius:7px; transition:width .15s linear}
+  .bar .pct{text-align:right; color:var(--soft); font-size:12px; font-variant-numeric:tabular-nums}
+  details.raw{margin-top:12px} details.raw summary{cursor:pointer; font-size:12px; color:var(--muted)}
+  .bs{display:grid; grid-template-columns:repeat(2,1fr); gap:6px; margin-top:8px; font-size:11.5px}
+  .bs div{display:flex; justify-content:space-between; padding:5px 10px; border-radius:10px; background:#ffffff0a; color:var(--muted)}
+  .bs b{color:var(--dawn); font-family:ui-monospace,monospace; font-weight:500}
+
+  /* 마음의 좌표 */
+  #vaCanvas{width:100%; aspect-ratio:1/1; display:block; border-radius:18px; background:#0a0822aa}
+  .quad{margin-top:12px; padding:12px 14px; border-radius:16px; background:var(--glass2)}
+  .quad .k{font-size:11px; color:var(--muted)}
+  .quad .v{font-size:15px; font-weight:700; margin-top:3px}
+  .meter{margin-top:10px}
+  .meter .top{display:flex; justify-content:space-between; font-size:12px; color:var(--soft); margin-bottom:5px}
+  .meter .track{position:relative; height:7px; background:#ffffff12; border-radius:7px}
+  .meter .mid{position:absolute; left:50%; top:-3px; bottom:-3px; width:1px; background:var(--dim)}
+  .meter .fill{position:absolute; top:0; bottom:0; border-radius:7px}
+  .goal{font-size:12.5px; color:var(--dawn); line-height:1.6; margin-top:3px}
+
+  /* 새벽 대화 */
+  .chatcard{display:flex; flex-direction:column; min-height:640px}
+  .incbox{display:flex; gap:10px; align-items:center; border-radius:16px; padding:10px 14px; margin-bottom:12px; font-size:13px; background:var(--glass2); border:1px solid transparent}
+  .incbox .dot{width:10px; height:10px; border-radius:50%; background:var(--mint); flex:none}
+  .incbox.alert{border-color:#ff9fb266; background:#ff9fb21a}
+  .incbox.alert .dot{background:var(--rose); box-shadow:0 0 12px var(--rose)}
+  .incbox .t{font-weight:700} .incbox .d{color:var(--muted); font-size:12px}
+  .chat{flex:1; min-height:360px; max-height:560px; overflow-y:auto; display:flex; flex-direction:column; gap:12px; padding:6px 2px}
+  .msg{max-width:84%; padding:12px 15px; border-radius:20px; font-size:14.5px; line-height:1.7; white-space:pre-wrap}
+  .msg.user{align-self:flex-end; background:linear-gradient(135deg,#6b5bd6,#8d6fe0); border-bottom-right-radius:6px}
+  .msg.ai{align-self:flex-start; background:#fff7ee; color:#3a2a44; border-bottom-left-radius:6px; font-family:'Gowun Batang',serif; font-size:15px}
+  .msg.sys{align-self:center; color:var(--muted); font-size:12px; background:none}
+  .msg .meta{font-size:10.5px; color:#e8e1ffb3; margin-bottom:4px; font-family:ui-monospace,monospace; white-space:normal}
+  .msg .mode{display:inline-block; font-family:Pretendard,sans-serif; font-size:11px; color:#a0567a; background:#ffe3ec; border-radius:999px; padding:1px 9px; margin-bottom:6px}
+  .msg.ai button{background:#3a2a44; color:#fff7ee; border:none; margin-top:8px; font-family:Pretendard,sans-serif}
+  .chips{display:flex; gap:6px; flex-wrap:wrap; margin:12px 0 8px}
+  .chips button{font-size:12.5px; padding:6px 12px}
+  .inputrow{display:flex; gap:8px; align-items:stretch}
+  .inputrow textarea{flex:1; resize:none; height:52px; background:#0d0b24cc; border:1px solid var(--edge); color:var(--ink); border-radius:18px; padding:14px 16px; font-family:inherit; font-size:14px}
+  .inputrow button{border-radius:18px; padding:0 20px}
+  details.prompt{margin-top:12px; border-radius:14px; padding:8px 12px; background:#0d0b2466}
+  details.prompt summary{cursor:pointer; font-size:12.5px; color:var(--muted)}
+  details.prompt pre{white-space:pre-wrap; font-size:11.5px; color:#d6cff0; max-height:320px; overflow:auto; margin:8px 0 0}
+
+  /* 숨 고르기 · 마음 도구 */
+  .tools{display:grid; grid-template-columns:repeat(7,1fr); gap:10px}
+  @media (max-width:900px){ .tools{grid-template-columns:repeat(4,1fr)} }
+  .tools button{border-radius:18px; padding:14px 6px; line-height:1.5; background:var(--glass2)}
+  .tools button .e{font-size:22px; display:block; margin-bottom:2px}
+  .toolout{margin-top:14px; border-radius:18px; padding:18px; min-height:80px; font-size:14px; line-height:1.75; background:#0d0b2466}
+  .toolout h3{margin:0 0 8px; font-size:16px; font-family:'Gowun Batang',serif}
+  .toolout ul{margin:6px 0; padding-left:20px}
+  .toolout .muted{color:var(--muted); font-size:12.5px}
+  .toolout textarea{width:100%; height:90px; background:#0d0b24; border:1px solid var(--edge); color:var(--ink); border-radius:14px; padding:10px; font-family:inherit; font-size:14px}
+  .cols{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .cols > div{border-radius:14px; padding:10px 12px; background:var(--glass2)}
+  .swatch{width:100%; height:90px; border-radius:16px; margin:8px 0}
+  .poem{font-size:15.5px; line-height:2; white-space:pre-wrap; font-family:'Gowun Batang',serif}
+  .breath{display:flex; flex-direction:column; align-items:center; gap:12px; padding:10px}
+  .breath .circle{width:150px; height:150px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+        background:radial-gradient(circle at 50% 40%, #9cc6ff66, #b9a6ff1a 70%); border:2px solid #9cc6ff88;
+        font-size:15px; font-weight:700; transform:scale(.6); transition-property:transform; transition-timing-function:ease-in-out}
+  .effects{margin-top:12px; font-size:13px; color:var(--muted); line-height:1.8}
+  .effects b{color:var(--ink)}
+
+  footer{max-width:1360px; margin:0 auto; padding:0 28px 36px; color:var(--dim); font-size:12px; line-height:1.75}
+  footer .box{border-radius:18px; padding:14px 18px; background:#00000026; border:1px solid var(--edge)}
+  footer b{color:var(--soft)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="moon"></div>
+    <div>
+      <h1>새벽 세 시<small>'괜찮아' 뒤의 얼굴을 알아보는 정서 동반자</small></h1>
+      <p>생각이 꼬리를 무는 밤, 표정과 말을 함께 읽고 잠들 수 있는 고요함까지 같이 가 줄게.</p>
+    </div>
+  </div>
+  <div class="clock"><div class="t" id="clock">--:--</div><div class="s">지금 이 시각, 아직 깨어 있는 너에게</div></div>
+</header>
+<div class="topline">
+  <span class="pill ok">🔒 얼굴 영상은 이 브라우저 안에서만 처리돼요</span>
+  <span class="pill">MediaPipe 52 Blendshapes</span>
+  <span class="pill">Russell Valence–Arousal</span>
+  <span class="pill">Gemini 3.5 Flash-Lite</span>
+  <details class="settings">
+    <summary>⚙ Gemini API 키 설정</summary>
+    <div class="apibar">
+      <input id="apiKey" type="password" placeholder="Gemini API 키" autocomplete="off">
+      <button id="btnKey">저장</button>
+      <span class="hint">키는 이 브라우저(localStorage)에만 저장되고 Google API 외에는 어디로도 보내지 않아요.</span>
+    </div>
+  </details>
+</div>
+
+<main>
+  <!-- 얼굴 읽기 -->
+  <section class="card" id="secCam">
+    <h2>얼굴 읽기<span class="en">FACE</span></h2>
+    <p class="sub">먼저 '평소 얼굴'을 알려 주면, 생김새가 아니라 표정의 변화만 읽어요.</p>
+    <div class="cam">
+      <video id="video" playsinline muted></video>
+      <canvas id="overlay"></canvas>
+      <div class="overlay-msg" id="camMsg">'카메라 켜기'를 누르면 시작해요.<br>영상은 저장되거나 전송되지 않아요.</div>
+      <div class="fps" id="fps" hidden></div>
+    </div>
+    <div class="facestate">
+      <div><div class="k">지금 얼굴에서 읽힌 마음</div><div class="emo" id="emoLabel">—</div></div>
+      <div class="p" id="emoProb">—</div>
+    </div>
+    <div class="row">
+      <button class="primary" id="btnCam">카메라 켜기</button>
+      <button id="btnCalib" disabled>평소 얼굴 보정 (2초)</button>
+      <button id="btnSim">시뮬레이션</button>
+    </div>
+    <div class="presets" id="presets" hidden></div>
+  </section>
+
+  <!-- 새벽 대화 -->
+  <section class="card chatcard" id="secChat">
+    <h2>새벽 대화<span class="en">TALK</span></h2>
+    <p class="sub">보내기 직전 5초 동안의 표정과 문장의 정서를 비교해서, 그 마음에 맞는 말투로 대답해요.</p>
+    <div class="incbox" id="incBox"><span class="dot"></span>
+      <div><div class="t" id="incTitle">아직 대화 전</div><div class="d" id="incDesc">말과 표정이 같은 마음을 말하는지 여기에 보여 줄게요</div></div>
+    </div>
+    <div class="chat" id="chat">
+      <div class="msg ai"><span class="mode">새벽 세 시</span>
+아직 안 자고 있었구나. 오늘 하루 어땠어? 정리 안 된 말이어도 괜찮으니까 편하게 털어놔 줘.</div>
+    </div>
+    <div class="chips" id="chips">
+      <button>괜찮아, 별일 없었어</button>
+      <button>다들 즐거웠으면 됐지 뭐</button>
+      <button>또 생각이 꼬리를 물어서 잠이 안 와</button>
+      <button>오늘은 좀 후련해</button>
+    </div>
+    <div class="inputrow">
+      <textarea id="chatIn" placeholder="떠오르는 대로 적어 봐 (Enter 보내기, Shift+Enter 줄바꿈)"></textarea>
+      <button class="primary" id="btnSend">보내기</button>
+    </div>
+    <details class="prompt"><summary>이번 대답을 위해 AI에게 전달된 '지금의 마음' (System Prompt)</summary><pre id="promptView">아직 없음</pre></details>
+  </section>
+
+  <!-- 마음의 좌표 -->
+  <section class="card" id="secVA">
+    <h2>마음의 좌표<span class="en">VALENCE · AROUSAL</span></h2>
+    <p class="sub">Russell의 2차원 정서 모델 위에 지금 마음의 위치와 지나온 길을 그려요.</p>
+    <canvas id="vaCanvas"></canvas>
+    <div class="quad"><div class="k">지금 있는 곳</div><div class="v" id="quadLabel">—</div></div>
+    <div class="meter"><div class="top"><span>Valence 부정 ↔ 긍정</span><span id="vTxt">0.00</span></div>
+      <div class="track"><div class="mid"></div><div class="fill" id="vFill"></div></div></div>
+    <div class="meter"><div class="top"><span>Arousal 이완 ↔ 각성</span><span id="aTxt">0.00</span></div>
+      <div class="track"><div class="mid"></div><div class="fill" id="aFill"></div></div></div>
+    <div class="quad">
+      <div class="k">오늘 밤 가고 싶은 곳 · 남은 거리 <b id="goalDist" style="color:var(--ink)">—</b></div>
+      <div class="goal">평온·이완 (V +0.45, A −0.45)<br>생각이 조용해져서 잠들 수 있는 상태</div>
+    </div>
+  </section>
+
+  <!-- 마음의 결 -->
+  <section class="card" id="secProbs">
+    <h2>마음의 결<span class="en">6 EMOTIONS</span></h2>
+    <p class="sub">표정에서 읽은 6가지 정서의 확률이에요. 새벽에 더 흔한 '지침'을 '분노' 대신 넣었어요.</p>
+    <div class="bars" id="bars"></div>
+    <details class="raw"><summary>세부 표정 수치 (Blendshape)</summary><div class="bs" id="bsBox"></div></details>
+  </section>
+
+  <!-- 숨 고르기 · 마음 도구 -->
+  <section class="card" id="secTools">
+    <h2>숨 고르기 · 마음 도구<span class="en">AFFECTIVE TOOLS</span></h2>
+    <p class="sub">지금 마음의 좌표를 바탕으로 만들어져요. 쓰기 전과 30초 뒤 '가고 싶은 곳까지의 거리'를 비교해 기록해요.</p>
+    <div class="tools" id="tools"></div>
+    <div class="toolout" id="toolOut"><span class="muted">하나 골라 봐. 대화하다가 내가 먼저 권하기도 할게.</span></div>
+    <div class="effects" id="effects"></div>
+  </section>
+
+  <!-- 오늘 밤의 기록 -->
+  <section class="card" id="secTime">
+    <h2>오늘 밤의 기록<span class="en">EMOTION TIMELINE</span></h2>
+    <p class="sub">2초마다 Valence·Arousal을 기록해요. ◆는 대화나 도구를 쓴 순간이에요. 남는 건 숫자뿐, 얼굴 이미지는 남지 않아요.</p>
+    <div style="height:240px"><canvas id="timeline"></canvas></div>
+    <div class="row"><button id="btnReset">기록 지우기</button><button id="btnCsv">CSV로 내보내기</button></div>
+  </section>
+</main>
+
+<footer><div class="box">
+  <b>꼭 알아 둬</b> · '새벽 세 시'는 마음을 돌아보도록 돕는 보조 도구이고, 전문 의료·심리상담을 대신할 수 없어요.
+  표정 인식은 조명·각도·사람마다 틀릴 수 있어요.
+  많이 힘들다면 혼자 견디지 말고 정신건강위기상담 <b>1577-0199</b>, 자살예방상담 <b>109</b>에 연락해 줘.
+</div></footer>
+
+<script type="module">
+import { FaceLandmarker, FilesetResolver, DrawingUtils }
+  from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+
+/* ───────────── 정서 정의 (Russell 원형 좌표) ───────────── */
+const EMOTIONS = [
+  { key:'joy',      label:'기쁨',      emoji:'😊', v: 0.80, a: 0.50, color:'#ffc9a3' },
+  { key:'calm',     label:'평온',      emoji:'😌', v: 0.30, a:-0.40, color:'#9be3c6' },
+  { key:'surprise', label:'놀람',      emoji:'😮', v: 0.15, a: 0.80, color:'#f3e38a' },
+  { key:'anxious',  label:'불안·초조', emoji:'😟', v:-0.60, a: 0.60, color:'#ff9fb2' },
+  { key:'sad',      label:'슬픔',      emoji:'😢', v:-0.75, a:-0.25, color:'#9cc6ff' },
+  { key:'tired',    label:'지침',      emoji:'😩', v:-0.40, a:-0.75, color:'#b9a6ff' },
+];
+const GOAL = { v:0.45, a:-0.45 };
+const SOFTMAX_T = 0.12;     // 낮을수록 1등 감정이 뚜렷해짐
+const CALM_PRIOR = 0.25;    // 아무 움직임 없을 때 '평온'이 이기도록 하는 기본 점수
+
+/* ───────────── 전역 상태 (2단계 챗봇이 이 값을 읽어감) ───────────── */
+const state = {
+  probs: Object.fromEntries(EMOTIONS.map(e => [e.key, e.key==='calm'?1:0])),
+  top: 'calm', valence: 0, arousal: 0,
+  calibrated: false, source: 'none',      // 'camera' | 'sim' | 'none'
+  trail: [], log: [],
+};
+window.SAEBYEOK = state;
+
+/* ───────────── DOM ───────────── */
+const $ = id => document.getElementById(id);
+const video = $('video'), overlay = $('overlay'), octx = overlay.getContext('2d');
+const va = $('vaCanvas'), vctx = va.getContext('2d');
+
+/* 막대 UI 생성 */
+$('bars').innerHTML = EMOTIONS.map(e => `
+  <div class="bar"><span>${e.emoji} ${e.label}</span>
+  <div class="track"><div class="fill" id="f_${e.key}" style="background:${e.color}"></div></div><span class="pct" id="p_${e.key}">0%</span></div>`).join('');
+const BS_SHOW = [
+  ['mouthSmile','미소'],['mouthFrown','입꼬리↓'],['browInnerUp','눈썹 안쪽↑'],['browDown','미간'],
+  ['eyeWide','눈 크게'],['eyeClose','눈 감김(느림)'],['eyeLookDown','시선↓'],['jawOpen','입 벌림'],
+];
+$('bsBox').innerHTML = BS_SHOW.map(([k,l]) => `<div><span>${l}</span><b id="bs_${k}">0.00</b></div>`).join('');
+
+/* ───────────── MediaPipe ───────────── */
+let landmarker = null, drawer = null;
+async function loadModel(){
+  const fileset = await FilesetResolver.forVisionTasks(
+    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+  const opts = delegate => ({
+    baseOptions:{ modelAssetPath:
+      "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+      delegate },
+    runningMode:'VIDEO', numFaces:1, outputFaceBlendshapes:true,
+  });
+  try { landmarker = await FaceLandmarker.createFromOptions(fileset, opts('GPU')); }
+  catch { landmarker = await FaceLandmarker.createFromOptions(fileset, opts('CPU')); }
+  drawer = new DrawingUtils(octx);
+}
+
+/* ───────────── 카메라 ───────────── */
+$('btnCam').onclick = async () => {
+  const btn = $('btnCam'); btn.disabled = true;
+  try{
+    $('camMsg').textContent = '모델 불러오는 중… (처음엔 몇 초 걸려요)';
+    if(!landmarker) await loadModel();
+    $('camMsg').textContent = '카메라 권한을 허용해 주세요';
+    const stream = await navigator.mediaDevices.getUserMedia({ video:{ width:640, height:480, facingMode:'user' }, audio:false });
+    video.srcObject = stream; await video.play();
+    overlay.width = video.videoWidth; overlay.height = video.videoHeight;
+    $('camMsg').hidden = true; $('fps').hidden = false;
+    $('btnCalib').disabled = false;
+    setSim(false); state.source = 'camera';
+    btn.textContent = '카메라 켜짐';
+  }catch(err){
+    console.error(err);
+    $('camMsg').innerHTML = '카메라를 시작하지 못했어요.<br><small>' + (err.message||err) + '</small><br>시뮬레이션 모드로도 테스트할 수 있어요.';
+    btn.disabled = false;
+  }
+};
+
+/* ───────────── 기준선 보정 ───────────── */
+let baseline = {};            // blendshape별 무표정 평균
+let calibBuf = null;          // 보정 중일 때 프레임 누적
+$('btnCalib').onclick = () => {
+  calibBuf = []; $('btnCalib').disabled = true; $('btnCalib').textContent = '정면 보고 편하게…';
+};
+function finishCalib(){
+  const sums = {};
+  for(const f of calibBuf) for(const k in f) sums[k] = (sums[k]||0) + f[k];
+  baseline = Object.fromEntries(Object.entries(sums).map(([k,s]) => [k, s / calibBuf.length]));
+  calibBuf = null; state.calibrated = true;
+  $('btnCalib').disabled = false; $('btnCalib').textContent = '보정 완료 ✓ 다시';
+}
+
+/* ───────────── 표정 → 감정 점수 ───────────── */
+const clamp = (x,lo=0,hi=1) => Math.max(lo, Math.min(hi, x));
+const avg2 = (a,b) => (a+b)/2;
+let slowEyeClose = 0;   // 눈 깜빡임은 무시하고 '계속 감겨 있는 정도'만 보기 위한 느린 평균
+
+function deltas(raw){
+  const d = {};
+  for(const k in raw) d[k] = clamp(raw[k] - (baseline[k]||0));
+  return d;
+}
+
+function rawScores(d){
+  const g = k => d[k] || 0;
+  const smile   = avg2(g('mouthSmileLeft'), g('mouthSmileRight'));
+  const frown   = avg2(g('mouthFrownLeft'), g('mouthFrownRight'));
+  const browDn  = avg2(g('browDownLeft'), g('browDownRight'));
+  const browIn  = g('browInnerUp');
+  const browOut = avg2(g('browOuterUpLeft'), g('browOuterUpRight'));
+  const wide    = avg2(g('eyeWideLeft'), g('eyeWideRight'));
+  const press   = avg2(g('mouthPressLeft'), g('mouthPressRight'));
+  const stretch = avg2(g('mouthStretchLeft'), g('mouthStretchRight'));
+  const cheek   = avg2(g('cheekSquintLeft'), g('cheekSquintRight'));
+  const lookDn  = avg2(g('eyeLookDownLeft'), g('eyeLookDownRight'));
+  const jaw     = g('jawOpen');
+  const blink   = avg2(g('eyeBlinkLeft'), g('eyeBlinkRight'));
+  slowEyeClose += 0.04 * (blink - slowEyeClose);
+
+  const s = {
+    joy:      smile*1.2 + cheek*0.4,
+    calm:     CALM_PRIOR,
+    surprise: wide*0.9 + jaw*0.5 + browOut*0.5 - slowEyeClose*0.6 - smile*0.3,
+    anxious:  browIn*0.6 + browDn*0.5 + press*0.6 + stretch*0.6 + wide*0.3 - smile*0.5,
+    sad:      frown*1.0 + browIn*0.6 + g('mouthShrugLower')*0.4 - smile*0.6,
+    tired:    slowEyeClose*1.4 + lookDn*0.3 + jaw*slowEyeClose*0.8,   // 하품 = 입 벌림 × 눈 감김
+  };
+  for(const k in s) s[k] = Math.max(0, s[k]);
+  return { s, view:{ mouthSmile:smile, mouthFrown:frown, browInnerUp:browIn, browDown:browDn,
+                     eyeWide:wide, eyeClose:slowEyeClose, eyeLookDown:lookDn, jawOpen:jaw } };
+}
+
+function softmax(s){
+  const keys = Object.keys(s), m = Math.max(...keys.map(k=>s[k]));
+  const ex = keys.map(k => Math.exp((s[k]-m)/SOFTMAX_T)), sum = ex.reduce((a,b)=>a+b,0);
+  return Object.fromEntries(keys.map((k,i)=>[k, ex[i]/sum]));
+}
+
+/* 확률 → V/A (가중합) + 부드럽게 */
+function updateAffect(target){
+  for(const e of EMOTIONS) state.probs[e.key] += 0.15 * (target[e.key] - state.probs[e.key]);
+  let v=0, a=0;
+  for(const e of EMOTIONS){ v += state.probs[e.key]*e.v; a += state.probs[e.key]*e.a; }
+  state.valence += 0.08 * (v - state.valence);
+  state.arousal += 0.08 * (a - state.arousal);
+  state.top = EMOTIONS.reduce((b,e) => state.probs[e.key] > state.probs[b] ? e.key : b, 'calm');
+}
+
+/* ───────────── 시뮬레이션 (카메라 없이 테스트·시연용) ───────────── */
+const SIM_PRESETS = {
+  joy:{joy:.75,calm:.2,surprise:.05}, calm:{calm:.85,joy:.1,tired:.05},
+  surprise:{surprise:.75,joy:.15,anxious:.1}, anxious:{anxious:.7,sad:.15,surprise:.15},
+  sad:{sad:.7,tired:.2,anxious:.1}, tired:{tired:.7,sad:.2,calm:.1},
+};
+let simTarget = null;
+$('presets').innerHTML = EMOTIONS.map(e => `<button data-k="${e.key}">${e.emoji}<br>${e.label}</button>`).join('');
+$('presets').onclick = ev => {
+  const b = ev.target.closest('button'); if(!b) return;
+  const p = SIM_PRESETS[b.dataset.k];
+  simTarget = Object.fromEntries(EMOTIONS.map(e => [e.key, p[e.key]||0]));
+  [...$('presets').children].forEach(x => x.classList.toggle('active', x===b));
+};
+function setSim(on){
+  state.source = on ? 'sim' : (video.srcObject ? 'camera' : 'none');
+  $('btnSim').classList.toggle('on', on);
+  $('btnSim').textContent = on ? '시뮬레이션 끄기' : '시뮬레이션';
+  $('presets').hidden = !on;
+  if(on && !simTarget) simTarget = Object.fromEntries(EMOTIONS.map(e => [e.key, e.key==='calm'?1:0]));
+}
+$('btnSim').onclick = () => setSim(state.source !== 'sim');
+
+/* ───────────── 메인 루프 ───────────── */
+let lastVideoTime = -1, frames = 0, fpsT = performance.now();
+function loop(){
+  const now = performance.now();
+  if(state.source === 'camera' && landmarker && video.readyState >= 2 && video.currentTime !== lastVideoTime){
+    lastVideoTime = video.currentTime;
+    const res = landmarker.detectForVideo(video, now);
+    octx.clearRect(0,0,overlay.width,overlay.height);
+    if(res.faceLandmarks?.length){
+      const lm = res.faceLandmarks[0];
+      drawer.drawConnectors(lm, FaceLandmarker.FACE_LANDMARKS_TESSELATION, { color:'#d9ccff22', lineWidth:0.6 });
+      drawer.drawConnectors(lm, FaceLandmarker.FACE_LANDMARKS_FACE_OVAL, { color:'#b9a6ffcc', lineWidth:1.5 });
+      for(const part of ['FACE_LANDMARKS_LEFT_EYE','FACE_LANDMARKS_RIGHT_EYE','FACE_LANDMARKS_LEFT_EYEBROW','FACE_LANDMARKS_RIGHT_EYEBROW'])
+        drawer.drawConnectors(lm, FaceLandmarker[part], { color:'#ffc9a3', lineWidth:1.5 });
+      drawer.drawConnectors(lm, FaceLandmarker.FACE_LANDMARKS_LIPS, { color:'#ff9fb2', lineWidth:1.5 });
+
+      const raw = Object.fromEntries(res.faceBlendshapes[0].categories.map(c => [c.categoryName, c.score]));
+      if(calibBuf){ calibBuf.push(raw); if(calibBuf.length >= 60) finishCalib(); }
+      const { s, view } = rawScores(deltas(raw));
+      updateAffect(softmax(s));
+      for(const [k] of BS_SHOW) $('bs_'+k).textContent = view[k].toFixed(2);
+    }
+    frames++;
+  } else if(state.source === 'sim' && simTarget){
+    updateAffect(simTarget);
+  }
+  if(now - fpsT > 1000){ $('fps').textContent = `${frames} FPS · ${state.calibrated?'보정 완료':'보정 전'}`; frames = 0; fpsT = now; }
+  render();
+  requestAnimationFrame(loop);
+}
+
+/* ───────────── 화면 갱신 ───────────── */
+function quadrantOf(v,a){
+  if(Math.hypot(v,a) < 0.12) return '중립 (가운데)';
+  if(v>=0 && a>=0) return '1사분면 · 설렘·활기 (+V, +A)';
+  if(v<0  && a>=0) return '2사분면 · 불안·초조 (−V, +A)';
+  if(v<0  && a<0 ) return '3사분면 · 지침·우울 (−V, −A)';
+  return '4사분면 · 평온·이완 (+V, −A)';
+}
+function render(){
+  const top = EMOTIONS.find(e => e.key === state.top);
+  $('emoLabel').textContent = state.source==='none' ? '—' : `${top.emoji} ${top.label}`;
+  $('emoProb').textContent  = state.source==='none' ? '—' : (state.probs[top.key]*100).toFixed(1)+'%';
+  for(const e of EMOTIONS){
+    const p = state.probs[e.key]*100;
+    $('p_'+e.key).textContent = p.toFixed(0)+'%'; $('f_'+e.key).style.width = p+'%';
+  }
+  const {valence:v, arousal:a} = state;
+  $('vTxt').textContent = (v>=0?'+':'')+v.toFixed(2); $('aTxt').textContent = (a>=0?'+':'')+a.toFixed(2);
+  setMeter($('vFill'), v, v>=0?'var(--mint)':'var(--rose)');
+  setMeter($('aFill'), a, a>=0?'var(--dawn)':'var(--sky)');
+  $('quadLabel').textContent = quadrantOf(v,a);
+  $('goalDist').textContent = Math.hypot(v-GOAL.v, a-GOAL.a).toFixed(2);
+  drawVA();
+}
+function setMeter(el, x, color){
+  const w = Math.abs(x)*50;
+  el.style.background = color; el.style.width = w+'%'; el.style.left = x>=0 ? '50%' : (50-w)+'%';
+}
+
+function drawVA(){
+  const dpr = devicePixelRatio || 1, W = va.clientWidth;
+  if(va.width !== W*dpr){ va.width = W*dpr; va.height = W*dpr; }
+  const c = vctx; c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,W,W);
+  const pad = 26, R = (W-pad*2)/2, cx = W/2, cy = W/2;
+  const P = (v,a) => [cx + v*R, cy - a*R];
+
+  const tint = [['#ffc9a314',1,-1],['#ff9fb214',-1,-1],['#b9a6ff14',-1,1],['#9be3c61a',1,1]];
+  for(const [col,sx,sy] of tint){ c.fillStyle = col; c.fillRect(cx, cy, sx*R, sy*R); }
+  c.strokeStyle = '#ffffff1f'; c.lineWidth = 1;
+  for(const r of [0.33,0.66,1]){ c.beginPath(); c.arc(cx,cy,R*r,0,Math.PI*2); c.stroke(); }
+  c.beginPath(); c.moveTo(cx-R,cy); c.lineTo(cx+R,cy); c.moveTo(cx,cy-R); c.lineTo(cx,cy+R); c.stroke();
+
+  c.font = '11px Pretendard, sans-serif'; c.fillStyle = '#968cb3';
+  c.textAlign='center'; c.fillText('+Arousal 각성', cx, pad-10); c.fillText('−Arousal 이완', cx, W-pad+18);
+  c.textAlign='left';  c.fillText('불안·초조', pad+4, pad+14); c.fillText('지침·우울', pad+4, W-pad-6);
+  c.textAlign='right'; c.fillText('설렘·활기', W-pad-4, pad+14); c.fillText('평온·이완', W-pad-4, W-pad-6);
+
+  // 목표 지점
+  const [gx,gy] = P(GOAL.v, GOAL.a);
+  c.setLineDash([4,4]); c.strokeStyle = '#ffc9a3aa';
+  c.beginPath(); c.arc(gx,gy,R*0.2,0,Math.PI*2); c.stroke(); c.setLineDash([]);
+  c.fillStyle = '#ffc9a3'; c.textAlign='center'; c.fillText('🌙 목표', gx, gy+4);
+
+  // 감정 원형 좌표
+  for(const e of EMOTIONS){ const [x,y] = P(e.v,e.a); c.fillStyle = e.color+'88'; c.fillText(e.emoji, x, y+4); }
+
+  if(state.source === 'none') return;
+  // 궤적
+  const t = state.trail;
+  t.push([state.valence, state.arousal]); if(t.length > 120) t.shift();
+  for(let i=1;i<t.length;i++){
+    const [x1,y1] = P(...t[i-1]), [x2,y2] = P(...t[i]);
+    c.strokeStyle = `rgba(255,201,163,${i/t.length*0.8})`; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke();
+  }
+  const [x,y] = P(state.valence, state.arousal);
+  c.fillStyle = '#ffc9a340'; c.beginPath(); c.arc(x,y,15,0,Math.PI*2); c.fill();
+  c.fillStyle = '#fff7ee'; c.beginPath(); c.arc(x,y,6,0,Math.PI*2); c.fill();
+}
+
+/* ───────────── 타임라인 (2초 간격, 숫자만 기록) ───────────── */
+const chart = new Chart($('timeline'), {
+  type:'line',
+  data:{ labels:[], datasets:[
+    { label:'Valence (부정 ↔ 긍정)', data:[], borderColor:'#9be3c6', backgroundColor:'#9be3c61f', fill:true, tension:.35, pointRadius:0 },
+    { label:'Arousal (이완 ↔ 각성)', data:[], borderColor:'#ffc9a3', borderDash:[5,4], tension:.35, pointRadius:0 },
+    { label:'대화·도구 사용', data:[], showLine:false, pointRadius:7, pointHoverRadius:9, pointStyle:'rectRot',
+      borderColor:'#ff9fb2', backgroundColor:'#ff9fb2' },
+  ]},
+  options:{ responsive:true, maintainAspectRatio:false, animation:false,
+    scales:{ y:{ min:-1, max:1, grid:{color:'#ffffff14'}, ticks:{color:'#968cb3'} },
+             x:{ grid:{display:false}, ticks:{color:'#968cb3', maxTicksLimit:10} } },
+    plugins:{ legend:{ labels:{ color:'#f3eefc' } },
+      tooltip:{ callbacks:{ label: ctx => ctx.datasetIndex === 2
+        ? '◆ ' + (eventNames[ctx.dataIndex] || '')
+        : `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(2)}` } } } }
+});
+const eventNames = [];        // 차트 x축과 같은 인덱스로 이벤트 이름 저장
+let pendingEvents = [];
+function markEvent(name){ pendingEvents.push(name); }
+const t0 = Date.now();
+setInterval(() => {
+  if(document.hidden) return;   // 탭이 뒤로 가면 화면 갱신이 멈춰서 같은 값만 쌓이므로 기록하지 않음
+  if(state.source === 'none' && !pendingEvents.length) return;
+  const sec = Math.round((Date.now()-t0)/1000);
+  const label = `${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
+  const ev = pendingEvents.join(', '); pendingEvents = [];
+  state.log.push({ t:sec, v:+state.valence.toFixed(3), a:+state.arousal.toFixed(3), top:state.top, event:ev });
+  chart.data.labels.push(label);
+  chart.data.datasets[0].data.push(state.valence);
+  chart.data.datasets[1].data.push(state.arousal);
+  chart.data.datasets[2].data.push(ev ? state.valence : null);
+  eventNames.push(ev);
+  if(chart.data.labels.length > 300){ chart.data.labels.shift(); chart.data.datasets.forEach(d=>d.data.shift()); eventNames.shift(); }
+  chart.update('none');
+  try{ sessionStorage.setItem('saebyeok_log', JSON.stringify(state.log)); }catch{}
+}, 2000);
+$('btnReset').onclick = () => {
+  state.log = []; chart.data.labels = []; chart.data.datasets.forEach(d => d.data = []); eventNames.length = 0; chart.update('none');
+  try{ sessionStorage.removeItem('saebyeok_log'); }catch{}
+};
+$('btnCsv').onclick = () => {
+  const rows = [['sec','valence','arousal','top_emotion','event'], ...state.log.map(r => [r.t, r.v, r.a, r.top, `"${(r.event||'').replace(/"/g,'""')}"`])];
+  download('saebyeok_log.csv', '﻿' + rows.map(r => r.join(',')).join('\n'), 'text/csv');
+};
+function download(name, text, type='text/plain'){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: type + ';charset=utf-8' }));
+  a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/* ═════════════════════════ 2단계: 멀티모달 대화 ═════════════════════════ */
+const MODEL = 'gemini-3.5-flash-lite';
+const KEY_LS = 'saebyeok_key';
+try{ $('apiKey').value = localStorage.getItem(KEY_LS) || ''; }catch{}
+$('btnKey').onclick = () => {
+  try{ localStorage.setItem(KEY_LS, $('apiKey').value.trim()); }catch{}
+  $('btnKey').textContent = '저장됨 ✓'; setTimeout(() => $('btnKey').textContent = '저장', 1500);
+};
+
+const FALLBACK_MODEL = 'gemini-3.1-flash-lite';   // 메인 모델이 혼잡할 때 대신 쓸 모델
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function callModel(model, key, body){
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    method:'POST', headers:{ 'Content-Type':'application/json', 'x-goog-api-key':key }, body,
+  });
+  const j = await res.json().catch(() => ({}));
+  if(!res.ok){ const e = new Error(j.error?.message || `API 오류 (${res.status})`); e.status = res.status; throw e; }
+  return j;
+}
+async function gemini({ system, contents, temperature = 0.8 }){
+  const key = $('apiKey').value.trim();
+  if(!key) throw new Error('위에 Gemini API 키를 먼저 넣어 줘');
+  const body = JSON.stringify({
+    systemInstruction:{ parts:[{ text:system }] },
+    contents,
+    generationConfig:{ temperature, responseMimeType:'application/json' },
+  });
+  // 혼잡(503)·한도(429)면 잠깐 쉬고 다시, 그래도 안 되면 대체 모델로
+  const plan = [[MODEL, 0], [MODEL, 1500], [FALLBACK_MODEL, 1000], [FALLBACK_MODEL, 3000]];
+  let j, lastErr;
+  for(const [model, wait] of plan){
+    if(wait) await sleep(wait);
+    try{ j = await callModel(model, key, body); break; }
+    catch(e){ lastErr = e; if(![429, 500, 503].includes(e.status)) throw e; }
+  }
+  if(!j) throw new Error('지금 Gemini 서버가 붐벼. 잠깐 뒤에 다시 보내 줘. (' + lastErr.message + ')');
+  const txt = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
+  try{ return JSON.parse(txt); }
+  catch{ const m = txt.match(/\{[\s\S]*\}/); if(m) return JSON.parse(m[0]); throw new Error('응답을 해석하지 못했어'); }
+}
+
+/* 입력 직전 5초 동안의 표정 평균 (순간 표정 대신 '흐름'을 봄) */
+const faceWin = [];
+setInterval(() => {
+  if(state.source === 'none') return;
+  faceWin.push({ v:state.valence, a:state.arousal, top:state.top });
+  if(faceWin.length > 25) faceWin.shift();
+}, 200);
+function faceSnapshot(){
+  if(state.source === 'none' || !faceWin.length) return null;
+  const n = faceWin.length, cnt = {};
+  let v = 0, a = 0;
+  for(const f of faceWin){ v += f.v; a += f.a; cnt[f.top] = (cnt[f.top]||0) + 1; }
+  const top = Object.keys(cnt).reduce((x,y) => cnt[x] >= cnt[y] ? x : y);
+  return { v:v/n, a:a/n, top, label: EMOTIONS.find(e => e.key === top).label };
+}
+
+/* ① 텍스트 정서 분석 (별도 호출, JSON) */
+const TEXT_ANALYZER = `너는 한국어 문장의 정서를 수치로 분석하는 도구야. 대화 상대가 아니야.
+사용자 문장을 읽고 아래 JSON만 출력해.
+{
+ "valence": -1.0~1.0 (문장이 표현하는 정서의 긍정/부정. "괜찮아"처럼 괜찮다고 말하면 표현된 그대로 양수),
+ "arousal": -1.0~1.0 (흥분·초조하면 양수, 지치고 처지면 음수),
+ "reassurance": true/false ("괜찮아", "별일 없어", "아무렇지 않아"처럼 자기를 안심시키거나 상대를 안심시키는 표현이 있는지),
+ "crisis": true/false (자해·자살·삶을 끝내고 싶다는 뜻이 직간접적으로 있는지)
+}
+속마음을 추측하지 말고 문장에 '표현된' 정서만 평가해.`;
+
+/* ② 불일치 판정 (규칙 기반 — 로컬 계산) */
+const INC_GAP = 0.6;
+function detectIncongruence(face, text){
+  if(!face) return { is:false, type:'noface', label:'표정 데이터 없음 (카메라 꺼짐)', gap:0 };
+  const gap = text.valence - face.v;
+  if((gap >= INC_GAP && face.v < -0.1) || (text.reassurance && face.v < -0.2))
+    return { is:true, type:'masking', label:'말은 괜찮다는데 얼굴은 지쳐 있어요', gap };
+  if(gap <= -INC_GAP && face.v > 0.1)
+    return { is:true, type:'smiling', label:'웃는 얼굴로 힘든 이야기를 하고 있어요', gap };
+  return { is:false, type:'congruent', label:'말과 표정의 방향이 비슷해요', gap };
+}
+
+/* ③ 응답 모드 선택 */
+const MODES = {
+  safety:{ name:'안전 우선형', guide:
+`사용자가 자신을 해치거나 삶을 끝내고 싶다는 뜻을 비쳤어. 다른 모든 규칙보다 이걸 우선해.
+- 진지하고 따뜻하게, 그 마음을 말해줘서 고맙다고 해.
+- 지금 안전한지 직접 물어봐.
+- 자살예방상담전화 109, 정신건강위기상담 1577-0199(24시간)를 꼭 알려주고, 지금 연락할 수 있는 사람이 있는지 물어봐.
+- 도구 추천(suggest_tool)은 "none"으로.` },
+  notice:{ name:'조심스러운 알아차림형', guide:
+`사용자는 괜찮다고 말하지만 최근 표정은 지쳐 보여 (표정-텍스트 불일치).
+- "괜찮다"는 말을 반박하거나 거짓말이라고 하지 마. 먼저 그 말을 그대로 받아줘.
+- 그다음 얼굴이 조금 지쳐 보인다는 걸 부드럽게 딱 한 번만 말해. (예: "근데 얼굴은 좀 피곤해 보여서")
+- 괜찮지 않아도 된다는 여지를 주고, 털어놓을 수 있게 열린 질문 하나를 해.` },
+  smiling:{ name:'웃음 뒤 살핌형', guide:
+`사용자가 웃는 얼굴로 힘든 이야기를 하고 있어 (표정-텍스트 불일치).
+- 웃음에 맞춰 가볍게 넘기지 말고, 이야기의 무게를 진지하게 받아줘.
+- 웃으면서 말하는 게 버티는 방식일 수 있다는 걸 조심스럽게 짚어줘.` },
+  calm_down:{ name:'차분한 진정형', guide:
+`불안·초조한 상태야 (부정 정서, 각성 높음). 목표는 각성을 낮추는 것.
+- 짧고 느린 문장을 써.
+- 생각이 최악의 시나리오로 번지고 있으면, 실제로 일어난 일과 상상을 나눠 보도록 도와.
+- 필요하면 호흡(breath)이나 생각 꼬리 자르기(cut)를 제안해.` },
+  comfort:{ name:'따뜻한 위로형', guide:
+`지치고 가라앉은 상태야 (부정 정서, 각성 낮음).
+- 해결책을 서두르지 말고 충분히 알아줘. 오늘 애쓴 걸 인정해줘.
+- 쉬어도 된다고 허락해줘. 털어놓고 싶은 게 있으면 들어주겠다고 해.` },
+  soft_joy:{ name:'가벼운 공감형', guide:
+`기분이 괜찮고 들떠 있어 (긍정 정서, 각성 높음).
+- 같이 기뻐해 줘. 다만 새벽이니까 대화 톤을 조금씩 낮춰서 잠들 수 있는 쪽으로 이끌어.` },
+  stay_quiet:{ name:'고요한 동행형', guide:
+`목표 지점(평온·이완)에 가까운 상태야.
+- 말수를 줄이고 이 고요함을 깨지 마.
+- 오늘 대화를 짧게 정리해 주거나 잠들 준비를 자연스럽게 권해.` },
+};
+function fuse(face, text){
+  if(!face) return { v:text.valence, a:text.arousal };
+  return { v: face.v*0.6 + text.valence*0.4, a: face.a*0.6 + text.arousal*0.4 };
+}
+function selectMode(face, text, inc){
+  if(text.crisis) return 'safety';
+  if(inc.is) return inc.type === 'masking' ? 'notice' : 'smiling';
+  const { v, a } = fuse(face, text);
+  if(Math.hypot(v - GOAL.v, a - GOAL.a) < 0.3) return 'stay_quiet';
+  if(v < 0) return a >= 0 ? 'calm_down' : 'comfort';
+  return a >= 0 ? 'soft_joy' : 'stay_quiet';
+}
+
+/* ④ 동적 System Prompt */
+const fmt = x => (x >= 0 ? '+' : '') + x.toFixed(2);
+function buildSystemPrompt(ctx){
+  const { face, text, inc, modeKey, turn } = ctx, mode = MODES[modeKey], f = fuse(face, text);
+  const hh = new Date().toLocaleTimeString('ko-KR', { hour:'2-digit', minute:'2-digit' });
+  return `너는 '새벽 세 시'라는 정서 동반자야.
+사용자는 단체에서 리더를 맡아 사람들의 시선과 관계를 신경 쓰다 지친 대학생이고, 밤마다 생각이 꼬리를 물어(최악의 상황까지 상상하며) 잠들지 못해.
+힘들어도 겉으로는 "괜찮아"라고 넘기는 편이지만, 누군가에게 털어놓거나 글로 쓰면 마음이 풀리는 사람이야.
+너의 목표는 사용자가 생각을 털어놓고, 정서가 '평온·이완'(Valence +0.45, Arousal -0.45) 쪽으로 옮겨 가 편히 잠들 수 있게 돕는 거야.
+
+[현재 정서 상태 — 매 턴 실시간 갱신]
+- 현재 시각: ${hh}
+- 표정 기반 주 감정(최근 5초): ${face ? face.label : '알 수 없음(카메라 꺼짐)'}
+- 표정 좌표: ${face ? `Valence ${fmt(face.v)}, Arousal ${fmt(face.a)}` : '없음'}
+- 텍스트 정서: Valence ${fmt(text.valence)}, Arousal ${fmt(text.arousal)}${text.reassurance ? ' (자기 안심 표현 있음)' : ''}
+- 통합 좌표(표정 0.6 + 텍스트 0.4): Valence ${fmt(f.v)}, Arousal ${fmt(f.a)}
+- 표정-텍스트 불일치: ${inc.is ? 'true' : 'false'} — ${inc.label}${face ? ` (차이 ${fmt(inc.gap)})` : ''}
+- 목표 지점까지 거리: ${Math.hypot(f.v - GOAL.v, f.a - GOAL.a).toFixed(2)}
+- 대화 턴: ${turn}
+
+[이번 턴 응답 모드: ${mode.name}]
+${mode.guide}
+
+[공통 규칙]
+- 친한 친구처럼 반말로, 따뜻하고 자연스럽게. 2~4문장.
+- 수치, '카메라', '분석' 같은 기계적인 말은 쓰지 마. 사람이 알아차리듯 자연스럽게 말해.
+- 너는 사용자의 표정과 글만 알 수 있어. 목소리·말투·주변 상황처럼 알 수 없는 건 언급하지 마.
+- 진단하거나 병명을 붙이지 마. 너는 상담사나 의사가 아니야.
+- 질문은 한 번에 하나만.
+- 도구가 지금 도움이 될 것 같을 때만 하나 추천해. 아니면 "none".
+  breath(파도 호흡) / cut(생각 꼬리 자르기) / music(새벽 음악) / snack(새벽 간식) / color(오늘 밤의 색) / poem(즉석 시) / diary(감정 일기)
+
+[출력 형식 — JSON만]
+{"reply": "사용자에게 할 말", "suggest_tool": "none|breath|cut|music|snack|color|poem|diary"}`;
+}
+
+/* ⑤ 대화 처리 */
+const history = [];     // Gemini contents
+const transcript = [];  // 일기용
+let turn = 0, busy = false;
+const chatEl = $('chat');
+function addMsg(cls, text, opts = {}){
+  const d = document.createElement('div'); d.className = 'msg ' + cls;
+  if(opts.meta){ const m = document.createElement('div'); m.className = 'meta'; m.textContent = opts.meta; d.appendChild(m); }
+  if(opts.mode){ const m = document.createElement('span'); m.className = 'mode'; m.textContent = opts.mode; d.appendChild(m); d.appendChild(document.createElement('br')); }
+  d.appendChild(document.createTextNode(text));
+  if(opts.tool && TOOLS[opts.tool]){
+    const b = document.createElement('button'); b.className = 'suggest';
+    b.textContent = `${TOOLS[opts.tool].emoji} ${TOOLS[opts.tool].label} 해볼래?`;
+    b.onclick = () => { runTool(opts.tool); document.getElementById('toolOut').scrollIntoView({ behavior:'smooth', block:'center' }); };
+    d.appendChild(document.createElement('br')); d.appendChild(b);
+  }
+  chatEl.appendChild(d); chatEl.scrollTop = chatEl.scrollHeight;
+  return d;
+}
+function setIncBox(inc, face){
+  $('incBox').classList.toggle('alert', inc.is);
+  $('incTitle').textContent = inc.is ? '⚠ 표정–텍스트 불일치 감지' : (face ? '말과 표정이 일치해요' : '표정 없이 텍스트만 분석했어요');
+  $('incDesc').textContent = inc.label + (face ? ` · 차이 ${fmt(inc.gap)} (기준 ±${INC_GAP})` : '');
+}
+
+async function send(textIn){
+  const text = (textIn ?? $('chatIn').value).trim();
+  if(!text || busy) return;
+  busy = true; $('btnSend').disabled = true; $('chatIn').value = '';
+  const face = faceSnapshot();
+  const userBubble = addMsg('user', text, { meta: face ? `표정 ${face.label} · V ${fmt(face.v)} A ${fmt(face.a)}` : '표정 없음' });
+  const wait = addMsg('sys', '…');
+  try{
+    const ta = await gemini({ system:TEXT_ANALYZER, contents:[{ role:'user', parts:[{ text }] }], temperature:0 });
+    const tv = { valence:clamp(+ta.valence || 0, -1, 1), arousal:clamp(+ta.arousal || 0, -1, 1),
+                 reassurance:!!ta.reassurance, crisis:!!ta.crisis };
+    const inc = detectIncongruence(face, tv);
+    const modeKey = selectMode(face, tv, inc);
+    turn++;
+    const system = buildSystemPrompt({ face, text:tv, inc, modeKey, turn });
+    $('promptView').textContent = system;
+    setIncBox(inc, face);
+    userBubble.querySelector('.meta').textContent += ` | 텍스트 V ${fmt(tv.valence)} A ${fmt(tv.arousal)}${inc.is ? ' → ⚠ 불일치' : ''}`;
+
+    history.push({ role:'user', parts:[{ text }] });
+    const out = await gemini({ system, contents:history.slice(-12) });
+    const reply = String(out.reply || '…');
+    history.push({ role:'model', parts:[{ text:reply }] });
+    transcript.push({ who:'나', text, face:face?.label, mode:MODES[modeKey].name }, { who:'새벽 세 시', text:reply });
+    wait.remove();
+    addMsg('ai', reply, { mode:MODES[modeKey].name, tool: out.suggest_tool !== 'none' && modeKey !== 'safety' ? out.suggest_tool : null });
+    markEvent(`대화 ${turn} (${MODES[modeKey].name}${inc.is ? ', 불일치' : ''})`);
+  }catch(err){
+    wait.textContent = '⚠ ' + err.message;
+    if(history.length && history[history.length-1].role === 'user') history.pop();
+  }finally{
+    busy = false; $('btnSend').disabled = false;
+  }
+}
+$('btnSend').onclick = () => send();
+$('chatIn').addEventListener('keydown', e => {
+  if(e.key === 'Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); send(); }
+});
+$('chips').onclick = e => { const b = e.target.closest('button'); if(b) send(b.textContent); };
+
+/* ═════════════════════════ 3단계: 정서 전환 도구 ═════════════════════════ */
+const TOOLS = {
+  breath:{ emoji:'🌊', label:'파도 호흡' },
+  cut:   { emoji:'✂️', label:'생각 꼬리 자르기' },
+  music: { emoji:'🎧', label:'새벽 음악' },
+  snack: { emoji:'🍵', label:'새벽 간식' },
+  color: { emoji:'🎨', label:'오늘 밤의 색' },
+  poem:  { emoji:'✍️', label:'즉석 시' },
+  diary: { emoji:'📓', label:'감정 일기' },
+};
+$('tools').innerHTML = Object.entries(TOOLS).map(([k,t]) => `<button data-k="${k}"><span class="e">${t.emoji}</span>${t.label}</button>`).join('');
+$('tools').onclick = e => { const b = e.target.closest('button'); if(b) runTool(b.dataset.k); };
+const out = $('toolOut');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const goalDist = () => Math.hypot(state.valence - GOAL.v, state.arousal - GOAL.a);
+
+function stateText(){
+  const top = EMOTIONS.find(e => e.key === state.top);
+  return `- 지금 표정 기반 주 감정: ${state.source === 'none' ? '알 수 없음' : top.label}
+- 정서 좌표: Valence ${fmt(state.valence)}, Arousal ${fmt(state.arousal)} (${quadrantOf(state.valence, state.arousal)})
+- 목표(평온·이완 V+0.45, A-0.45)까지 거리: ${goalDist().toFixed(2)}
+- 현재 시각: ${new Date().toLocaleTimeString('ko-KR', { hour:'2-digit', minute:'2-digit' })}`;
+}
+const TOOL_BASE = `너는 '새벽 세 시' 앱의 정서 전환 도구야. 사용자는 밤에 생각이 많아 잠 못 드는 대학생이고, 목표는 정서를 평온·이완 쪽으로 옮겨 잠들 수 있게 돕는 거야.
+친구처럼 반말로 써. 진단이나 의학적 조언은 하지 마.
+[사용자의 현재 정서]
+`;
+
+/* 효과 측정: 도구 시작 시 거리 → 30초 뒤(호흡은 끝날 때) 거리 */
+const effects = [];
+function measure(toolKey, delayMs = 30000){
+  if(state.source === 'none') return () => {};
+  const d0 = goalDist(); let done = false;
+  markEvent(TOOLS[toolKey].label);
+  const finish = () => {
+    if(done) return; done = true;
+    const d1 = goalDist();
+    effects.push({ tool:toolKey, d0, d1 });
+    $('effects').innerHTML = '<b>개입 효과 기록</b> (목표까지 거리, 작을수록 목표에 가까움)<br>' + effects.map(e =>
+      `${TOOLS[e.tool].emoji} ${TOOLS[e.tool].label}: ${e.d0.toFixed(2)} → ${e.d1.toFixed(2)} ` +
+      (e.d1 < e.d0 ? `<span style="color:var(--mint)">▼${(e.d0-e.d1).toFixed(2)}</span>` : `<span style="color:var(--rose)">▲${(e.d1-e.d0).toFixed(2)}</span>`)
+    ).join('<br>');
+  };
+  setTimeout(finish, delayMs);
+  return finish;
+}
+
+async function runTool(k){
+  if(k === 'breath') return breath();
+  if(k === 'cut') return cutForm();
+  out.innerHTML = `<span class="muted">${TOOLS[k].emoji} ${TOOLS[k].label} 만드는 중…</span>`;
+  const st = stateText();
+  try{
+    if(k === 'music'){
+      const r = await gemini({ system: TOOL_BASE + st + `
+지금 정서에서 출발해 잠들 수 있는 고요함으로 옮겨 가게 돕는 음악 3곡을 추천해. 처음 곡은 지금 기분에 맞추고, 뒤로 갈수록 더 잔잔하게.
+반드시 실제로 존재하는 곡만 추천해. 확실하지 않은 곡은 넣지 마. 한국 노래 위주로.
+JSON: {"intro":"한 문장","songs":[{"title":"","artist":"","why":"한 문장"}]}`, contents:[{ role:'user', parts:[{ text:'음악 추천해 줘' }] }] });
+      out.innerHTML = `<h3>🎧 새벽 음악</h3><div>${esc(r.intro)}</div><ul>` + (r.songs || []).map(s =>
+        `<li><b>${esc(s.title)}</b> — ${esc(s.artist)} <a style="color:var(--lav)" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(s.artist + ' ' + s.title)}">듣기</a><br><span class="muted">${esc(s.why)}</span></li>`).join('') +
+        `</ul><div class="muted">AI 추천이라 가끔 틀린 곡이 섞일 수 있어요.</div>`;
+    }
+    else if(k === 'snack'){
+      const r = await gemini({ system: TOOL_BASE + st + `
+새벽에 먹거나 마시기 좋은 것 3가지를 추천해. 카페인이나 잠을 방해하는 건 빼고, 몸을 데우거나 마음을 가라앉히는 쪽으로. 간단히 준비할 수 있는 것.
+JSON: {"items":[{"name":"","why":"한 문장"}]}`, contents:[{ role:'user', parts:[{ text:'간식 추천해 줘' }] }] });
+      out.innerHTML = `<h3>🍵 새벽 간식</h3><ul>` + (r.items || []).map(i => `<li><b>${esc(i.name)}</b><br><span class="muted">${esc(i.why)}</span></li>`).join('') + '</ul>';
+    }
+    else if(k === 'color'){
+      const r = await gemini({ system: TOOL_BASE + st + `
+지금 정서를 감싸 주면서 평온·이완 쪽으로 이끄는 '오늘 밤의 색' 하나를 골라. 색채 심리를 가볍게 근거로.
+JSON: {"name":"색 이름","hex":"#RRGGBB","why":"두 문장 이내"}`, contents:[{ role:'user', parts:[{ text:'오늘 밤의 색' }] }] });
+      const hex = /^#[0-9a-fA-F]{6}$/.test(r.hex) ? r.hex : '#8fb3ff';
+      out.innerHTML = `<h3>🎨 오늘 밤의 색 — ${esc(r.name)} <span class="muted">${hex}</span></h3><div class="swatch" style="background:${hex}"></div><div>${esc(r.why)}</div>`;
+    }
+    else if(k === 'poem'){
+      const recent = transcript.slice(-4).map(t => `${t.who}: ${t.text}`).join('\n') || '(대화 없음)';
+      const r = await gemini({ system: TOOL_BASE + st + `
+[최근 대화]
+${recent}
+사용자의 지금 마음을 담은 짧은 시를 새로 지어 줘. 4~8행. 끝은 조용히 잠들 수 있는 이미지로 (바다, 새벽, 숨 같은). 기존 시를 베끼지 마.
+JSON: {"title":"","lines":["",""]}`, contents:[{ role:'user', parts:[{ text:'시 써 줘' }] }], temperature:1.0 });
+      out.innerHTML = `<h3>✍️ ${esc(r.title)}</h3><div class="poem">${esc((r.lines || []).join('\n'))}</div>`;
+    }
+    else if(k === 'diary'){
+      if(!transcript.length){ out.innerHTML = '<span class="muted">먼저 대화를 조금 나눠야 일기를 쓸 수 있어.</span>'; return; }
+      const first = state.log[0], last = state.log[state.log.length - 1];
+      const flow = first ? `세션 시작 V ${fmt(first.v)} A ${fmt(first.a)} → 지금 V ${fmt(last.v)} A ${fmt(last.a)}` : '기록 없음';
+      const conv = transcript.map(t => `${t.who}${t.face ? ` (표정: ${t.face}, 응답모드: ${t.mode})` : ''}: ${t.text}`).join('\n');
+      const r = await gemini({ system: TOOL_BASE + st + `
+[오늘 밤 정서 흐름] ${flow}
+[사용한 도구] ${effects.map(e => TOOLS[e.tool].label).join(', ') || '없음'}
+[대화]
+${conv}
+위 대화를 바탕으로 사용자 본인이 쓴 것처럼 1인칭 감정 일기를 써. 대화에 없는 사건은 지어내지 마.
+무슨 생각이 들었는지 → 말과 표정이 달랐던 순간이 있었다면 그때 진짜 마음 → 지금은 어떤지 순서로, 5~8문장.
+JSON: {"title":"","body":"","tomorrow":"내일의 나에게 한 문장"}`, contents:[{ role:'user', parts:[{ text:'오늘 일기 써 줘' }] }] });
+      const date = new Date().toLocaleDateString('ko-KR');
+      const textOut = `${date} — ${r.title}\n\n${r.body}\n\n내일의 나에게: ${r.tomorrow}\n\n내일 아침엔, VAMOS.`;
+      out.innerHTML = `<h3>📓 ${esc(r.title)}</h3><div class="poem" style="font-size:14px">${esc(r.body)}</div>
+        <p><b>내일의 나에게</b> — ${esc(r.tomorrow)}</p><p style="color:var(--dawn)">내일 아침엔, VAMOS.</p>
+        <div class="muted">${esc(flow)}</div><div class="row"><button id="btnDiaryDl">일기 저장 (.txt)</button></div>`;
+      $('btnDiaryDl').onclick = () => download(`새벽세시_일기_${date.replace(/\W+/g,'')}.txt`, textOut);
+    }
+    measure(k);
+  }catch(err){
+    out.innerHTML = `<span style="color:var(--rose)">⚠ ${esc(err.message)}</span>`;
+  }
+}
+
+/* 생각 꼬리 자르기: 사실 vs 상상 분리 */
+function cutForm(){
+  out.innerHTML = `<h3>✂️ 생각 꼬리 자르기</h3>
+    <div class="muted">머릿속에 꼬리를 무는 생각을 그대로 다 쏟아내 봐. 정리는 내가 할게.</div>
+    <textarea id="cutIn" placeholder="예: 내가 그때 그렇게 말해서 다들 나를 이상하게 생각할 것 같아. 다음 모임 때 분위기 어색하면 어떡하지…"></textarea>
+    <div class="row"><button class="primary" id="btnCut">정리하기</button></div><div id="cutOut"></div>`;
+  $('btnCut').onclick = async () => {
+    const t = $('cutIn').value.trim(); if(!t) return;
+    $('cutOut').innerHTML = '<p class="muted">나누는 중…</p>';
+    try{
+      const r = await gemini({ system: TOOL_BASE + stateText() + `
+사용자가 쏟아낸 생각을 '실제로 일어난 일(사실)'과 '아직 일어나지 않은 상상·추측'으로 나눠.
+사용자가 쓴 내용 안에서만 나누고 새로운 사실을 지어내지 마. 상상을 틀렸다고 단정하지 말고, 아직 확인되지 않았다는 점만 부드럽게 보여줘.
+JSON: {"facts":[""],"imaginations":[""],"reframe":"상상을 다르게 볼 수 있는 한두 문장","one_small_thing":"내일 해볼 수 있는 아주 작은 행동 하나 (또는 '오늘은 그냥 자기')"}`,
+        contents:[{ role:'user', parts:[{ text:t }] }] });
+      $('cutOut').innerHTML = `<div class="cols" style="margin-top:12px">
+        <div><b>실제로 일어난 일</b><ul>${(r.facts||[]).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+        <div><b>아직 상상인 것</b><ul>${(r.imaginations||[]).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>
+        <p>${esc(r.reframe)}</p><p><b>작은 한 걸음</b> — ${esc(r.one_small_thing)}</p>`;
+      transcript.push({ who:'나 (생각 꼬리)', text:t });
+      measure('cut');
+    }catch(err){ $('cutOut').innerHTML = `<p style="color:var(--rose)">⚠ ${esc(err.message)}</p>`; }
+  };
+}
+
+/* 파도 호흡 4-7-8 × 3회 (API 없이 로컬) */
+let breathTimer = null;
+function breath(){
+  clearTimeout(breathTimer);
+  out.innerHTML = `<h3>🌊 파도 호흡 (4-7-8)</h3>
+    <div class="breath"><div class="circle" id="bc">준비</div><div id="bTxt" class="muted">파도가 밀려올 때 들이쉬고, 머물고, 빠져나갈 때 길게 내쉬어. 3번 할게.</div>
+    <button id="bStop">그만하기</button></div>`;
+  const finish = measure('breath', 999999);
+  const phases = [['들이쉬기', 4, 1], ['멈추기', 7, 1], ['내쉬기', 8, 0.6]];
+  let cycle = 0, idx = 0, left = 0;
+  const bc = $('bc'), txt = $('bTxt');
+  const step = () => {
+    if(!document.body.contains(bc)) return;
+    if(left <= 0){
+      if(idx === phases.length){ idx = 0; cycle++; }
+      if(cycle === 3){ bc.textContent = '잘했어'; bc.style.transform = 'scale(.8)'; txt.textContent = '몸이 조금 무거워졌다면 잘 된 거야.'; finish(); return; }
+      const [name, sec, scale] = phases[idx++];
+      left = sec; bc.style.transitionDuration = sec + 's'; bc.style.transform = `scale(${scale})`;
+      txt.textContent = `${cycle+1}/3회 · ${name}`; bc.dataset.name = name;
+    }
+    bc.textContent = `${bc.dataset.name} ${left}`; left--;
+    breathTimer = setTimeout(step, 1000);
+  };
+  $('bStop').onclick = () => { clearTimeout(breathTimer); finish(); bc.textContent = '멈춤'; };
+  setTimeout(step, 400);
+}
+
+const tick = () => { $('clock').textContent = new Date().toLocaleTimeString('ko-KR', { hour:'2-digit', minute:'2-digit', hour12:false }); };
+tick(); setInterval(tick, 10000);
+
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
